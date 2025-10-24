@@ -1,0 +1,179 @@
+<!-- <!DOCTYPE html>
+<html>
+<head>
+  <title>Focus Friend</title>
+  <style>
+    body {
+      width: 300px;
+      font-family: Arial, sans-serif;
+      text-align: center;
+      padding: 10px;
+    }
+    h1 {
+      font-size: 18px;
+      margin-top: 5px;
+    }
+    #timerDisplay {
+      font-size: 48px;
+      font-weight: bold;
+      margin: 10px 0;
+    }
+    /* Area for H/M/S inputs */
+    .input-area {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin-bottom: 15px;
+    }
+    .input-area input {
+      width: 40px;
+      font-size: 16px;
+      padding: 5px;
+      text-align: center;
+      margin: 0 2px;
+    }
+    .input-area label {
+      font-size: 16px;
+      margin: 0 2px;
+    }
+    /* Area for our 3 buttons */
+    .button-area {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      grid-gap: 10px;
+      margin-top: 10px;
+    }
+    .button-area #startBtn {
+      grid-column: 1 / -1; /* Make Start button span both columns */
+    }
+    button {
+      background-color: #4CAF50;
+      color: white;
+      border: none;
+      padding: 10px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+    button:hover {
+      opacity: 0.9;
+    }
+    /* Specific button colors */
+    #pauseBtn { background-color: #ffc107; } /* Yellow */
+    #stopBtn { background-color: #f44336; } /* Red */
+    
+    button:disabled, input:disabled {
+      background-color: #9E9E9E;
+      cursor: not-allowed;
+      opacity: 0.7;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Focus Friend</h1>
+  
+  <h2 id="timerDisplay">0:00:00</h2>
+  
+  <div class="input-area">
+    <input type="number" id="hoursInput" value="0" min="0" /> <label>h</label>
+    <input type="number" id="minutesInput" value="25" min="0" /> <label>m</label>
+    <input type="number" id="secondsInput" value="0" min="0" /> <label>s</label>
+  </div>
+  
+  <div class="button-area">
+    <button id="startBtn">Start Focus</button>
+    <button id="pauseBtn">Pause</button>
+    <button id="stopBtn">Stop</button>
+  </div>
+  
+  <script src="popup.js"></script>
+
+</body>
+</html> -->
+
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Focus Friend</title>
+  <style>
+    body {
+      width: 300px;
+      font-family: Arial, sans-serif;
+      text-align: center;
+      padding: 10px;
+    }
+    h1 {
+      font-size: 18px;
+      margin-top: 5px;
+    }
+    #timerDisplay {
+      font-size: 48px;
+      font-weight: bold;
+      margin: 10px 0;
+    }
+    .input-area {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin-bottom: 15px;
+    }
+    .input-area input { width: 40px; font-size: 16px; padding: 5px; text-align: center; margin: 0 2px; }
+    .input-area label { font-size: 16px; margin: 0 2px; }
+    
+    .button-area {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      grid-gap: 10px;
+      margin-top: 10px;
+    }
+    .button-area #startBtn { grid-column: 1 / -1; }
+    
+    button {
+      background-color: #4CAF50;
+      color: white;
+      border: none;
+      padding: 10px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+    button:hover { opacity: 0.9; }
+    #pauseBtn { background-color: #ffc107; }
+    #stopBtn { background-color: #f44336; }
+    
+    button:disabled, input:disabled {
+      background-color: #9E9E9E;
+      cursor: not-allowed;
+      opacity: 0.7;
+    }
+
+    /* --- NEW --- */
+    #optionsBtn {
+      grid-column: 1 / -1; /* Make it full-width */
+      background-color: #008CBA; /* Blue */
+      margin-top: 5px;
+    }
+    /* --- End NEW --- */
+
+  </style>
+</head>
+<body>
+  <h1>Focus Friend</h1>
+  <h2 id="timerDisplay">0:00:00</h2>
+
+  <div class="input-area">
+    <input type="number" id="hoursInput" value="0" min="0" /> <label>h</label>
+    <input type="number" id="minutesInput" value="25" min="0" /> <label>m</label>
+    <input type="number" id="secondsInput" value="0" min="0" /> <label>s</label>
+  </div>
+  
+  <div class="button-area">
+    <button id="startBtn">Start Focus</button>
+    <button id="pauseBtn">Pause</button>
+    <button id="stopBtn">Stop</button>
+    
+    <button id="optionsBtn">Manage Block List</button> 
+  </div>
+  
+  <script src="popup.js"></script>
+</body>
+</html>

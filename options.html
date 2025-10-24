@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Focus Friend Options</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      width: 500px;
+      margin: 20px auto;
+    }
+    h1 {
+      text-align: center;
+    }
+    .input-group {
+      display: flex;
+      margin-bottom: 20px;
+    }
+    #siteInput {
+      flex-grow: 1; /* Takes up all available space */
+      padding: 10px;
+      font-size: 16px;
+    }
+    #addBtn {
+      padding: 10px 20px;
+      font-size: 16px;
+      background-color: #4CAF50;
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+    #blockList {
+      list-style-type: none;
+      padding: 0;
+    }
+    #blockList li {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px;
+      border: 1px solid #ddd;
+      margin-bottom: 5px;
+      font-size: 18px;
+    }
+    .removeBtn {
+      background-color: #f44336;
+      color: white;
+      border: none;
+      padding: 5px 10px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Focus Friend - Block List</h1>
+  <p>Enter a website domain (e.g., "youtube.com") to block it during focus sessions.</p>
+
+  <div class="input-group">
+    <input type="text" id="siteInput" placeholder="e.g., youtube.com">
+    <button id="addBtn">Add</button>
+  </div>
+
+  <ul id="blockList">
+    </ul>
+
+  <script src="options.js"></script>
+</body>
+</html>
