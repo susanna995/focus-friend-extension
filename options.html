@@ -1,3 +1,4 @@
+<!-- 
 <!DOCTYPE html>
 <html>
 <head>
@@ -5,14 +6,12 @@
   <style>
     body {
       font-family: Arial, sans-serif;
-      width: 500px;
+      width: 600px;
       margin: 20px auto;
     }
     h1 {
       text-align: center;
     }
-    
-    /* --- NEW: Redirect Options Styles --- */
     .settings-section {
       border: 1px solid #ccc;
       border-radius: 8px;
@@ -33,18 +32,16 @@
       font-size: 14px;
       margin-top: 5px;
     }
-    /* --- End New Styles --- */
-
     .input-group {
       display: flex;
       margin-bottom: 20px;
     }
-    #siteInput {
+    .input-group input {
       flex-grow: 1;
       padding: 10px;
       font-size: 16px;
     }
-    #addBtn {
+    .input-group button {
       padding: 10px 20px;
       font-size: 16px;
       background-color: #4CAF50;
@@ -52,11 +49,11 @@
       border: none;
       cursor: pointer;
     }
-    #blockList {
+    .item-list {
       list-style-type: none;
       padding: 0;
     }
-    #blockList li {
+    .item-list li {
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -81,12 +78,10 @@
   <div class="settings-section">
     <h2>Redirect Settings</h2>
     <p>When a site is blocked, where should we send you?</p>
-    
     <label>
       <input type="radio" name="redirect" id="defaultRedirect" value="default" checked>
       Show "Focus Friend" motivation page
     </label>
-    
     <label style="margin-top: 10px;">
       <input type="radio" name="redirect" id="customRedirect" value="custom">
       Redirect to a specific URL:
@@ -95,16 +90,176 @@
   </div>
 
   <div class="settings-section">
-    <h2>Block List</h2>
-    <p>Enter a website domain (e.g., "youtube.com") to block it during focus sessions.</p>
-
+    <h2>Block List (Domains)</h2>
+    <p>Sites to block (e.g., "youtube.com", "reddit.com").</p>
     <div class="input-group">
       <input type="text" id="siteInput" placeholder="e.g., youtube.com">
-      <button id="addBtn">Add</button>
+      <button id="addSiteBtn">Add</button>
     </div>
+    <ul id="blockList" class="item-list"></ul>
+  </div>
 
-    <ul id="blockList">
-      </ul>
+  <div class="settings-section">
+    <h2>Allowed Keywords</h2>
+    <p>Allow pages from blocked sites if their *title* contains these words (e.g., "tutorial", "lecture").</p>
+    <div class="input-group">
+      <input type="text" id="keywordInput" placeholder="e.g., programming">
+      <button id="addKeywordBtn">Add</button>
+    </div>
+    <ul id="keywordList" class="item-list"></ul>
+  </div>
+
+  <div class="settings-section">
+    <h2>Allowed URLs</h2>
+    <p>Allow specific pages or channels from blocked sites (e.g., "youtube.com/@freecodecamp").</p>
+    <div class="input-group">
+      <input type="text" id="urlInput" placeholder="e.g., youtube.com/@freecodecamp">
+      <button id="addUrlBtn">Add</button>
+    </div>
+    <ul id="urlList" class="item-list"></ul>
+  </div>
+
+  <script src="options.js"></script>
+</body>
+</html> -->
+
+
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Focus Friend Options</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      width: 600px;
+      margin: 20px auto;
+    }
+    h1 {
+      text-align: center;
+    }
+    .settings-section {
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      padding: 15px;
+      margin-bottom: 25px;
+    }
+    .settings-section h2 {
+      margin-top: 0;
+    }
+    .settings-section label {
+      display: block;
+      margin-bottom: 5px;
+      font-size: 16px;
+    }
+    #redirectUrl {
+      width: 95%;
+      padding: 8px;
+      font-size: 14px;
+      margin-top: 5px;
+    }
+    .input-group {
+      display: flex;
+      margin-bottom: 20px;
+    }
+    .input-group input {
+      flex-grow: 1;
+      padding: 10px;
+      font-size: 16px;
+    }
+    .input-group button {
+      padding: 10px 20px;
+      font-size: 16px;
+      background-color: #4CAF50;
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+    .item-list {
+      list-style-type: none;
+      padding: 0;
+    }
+    .item-list li {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px;
+      border: 1px solid #ddd;
+      margin-bottom: 5px;
+      font-size: 18px;
+    }
+    .removeBtn {
+      background-color: #f44336;
+      color: white;
+      border: none;
+      padding: 5px 10px;
+      cursor: pointer;
+    }
+    /* Style for the toggle switch */
+    .toggle-switch {
+        display: flex;
+        align-items: center;
+        gap: 10px; /* Space between checkbox and label */
+    }
+    .toggle-switch label {
+        margin-bottom: 0; /* Override default label margin */
+    }
+
+  </style>
+</head>
+<body>
+
+  <h1>Focus Friend - Options</h1>
+
+  <div class="settings-section">
+    <h2>Block Mode</h2>
+    <div class="toggle-switch">
+      <input type="checkbox" id="strictModeToggle">
+      <label for="strictModeToggle"><b>Enable Strict Mode?</b> (Ignores Allowed URLs/Keywords, blocks everything on the Block List)</label>
+    </div>
+  </div>
+
+  <div class="settings-section">
+    <h2>Redirect Settings</h2>
+    <p>When a site is blocked, where should we send you?</p>
+    <label>
+      <input type="radio" name="redirect" id="defaultRedirect" value="default" checked>
+      Show "Focus Friend" motivation page
+    </label>
+    <label style="margin-top: 10px;">
+      <input type="radio" name="redirect" id="customRedirect" value="custom">
+      Redirect to a specific URL:
+    </label>
+    <input type="text" id="redirectUrl" placeholder="e.g., https://my-todo-list.com">
+  </div>
+
+  <div class="settings-section">
+    <h2>Block List (Domains)</h2>
+    <p>Sites to block (e.g., "youtube.com", "reddit.com").</p>
+    <div class="input-group">
+      <input type="text" id="siteInput" placeholder="e.g., youtube.com">
+      <button id="addSiteBtn">Add</button>
+    </div>
+    <ul id="blockList" class="item-list"></ul>
+  </div>
+
+  <div class="settings-section">
+    <h2>Allowed Keywords</h2>
+    <p>Allow pages from blocked sites if their *title* or *URL* contains these words (Ignored in Strict Mode).</p>
+    <div class="input-group">
+      <input type="text" id="keywordInput" placeholder="e.g., programming">
+      <button id="addKeywordBtn">Add</button>
+    </div>
+    <ul id="keywordList" class="item-list"></ul>
+  </div>
+
+  <div class="settings-section">
+    <h2>Allowed URLs</h2>
+    <p>Allow specific pages or channels from blocked sites (Ignored in Strict Mode).</p>
+    <div class="input-group">
+      <input type="text" id="urlInput" placeholder="e.g., youtube.com/@freecodecamp">
+      <button id="addUrlBtn">Add</button>
+    </div>
+    <ul id="urlList" class="item-list"></ul>
   </div>
 
   <script src="options.js"></script>

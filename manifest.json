@@ -13,14 +13,16 @@
   "background": {
     "service_worker": "background.js"
   },
-
   "options_page": "options.html",
-
   "permissions": [
     "alarms",
     "notifications",
     "storage",
     "offscreen",
-    "webNavigation"
+    "webNavigation",
+    "tabs"
+  ],
+  "host_permissions": [
+    "https://www.googleapis.com/"
   ]
 }

@@ -1,112 +1,308 @@
 // document.addEventListener('DOMContentLoaded', () => {
-//   const addBtn = document.getElementById('addBtn');
-//   const siteInput = document.getElementById('siteInput');
-//   const blockList = document.getElementById('blockList');
+//   // --- Get ALL elements ---
+//   const defaultRedirect = document.getElementById('defaultRedirect');
+//   const customRedirect = document.getElementById('customRedirect');
+//   const redirectUrl = document.getElementById('redirectUrl');
 
-//   // --- 1. Function to display a site in the list ---
-//   function renderSite(site) {
-//     const li = document.createElement('li');
-    
-//     const siteText = document.createElement('span');
-//     siteText.textContent = site;
-//     li.appendChild(siteText);
-
-//     const removeBtn = document.createElement('button');
-//     removeBtn.textContent = 'Remove';
-//     removeBtn.className = 'removeBtn';
-    
-//     removeBtn.addEventListener('click', () => {
-//       removeSite(site, li);
+//   // --- 1. Load ALL saved settings on page load ---
+//   function loadSettings() {
+//     // Load Redirect Settings
+//     chrome.storage.local.get(['redirectMode', 'redirectUrl'], (data) => {
+//       if (data.redirectMode === 'custom') {
+//         customRedirect.checked = true;
+//         redirectUrl.value = data.redirectUrl || '';
+//         redirectUrl.disabled = false;
+//       } else {
+//         defaultRedirect.checked = true;
+//         redirectUrl.value = '';
+//         redirectUrl.disabled = true;
+//       }
 //     });
-    
-//     li.appendChild(removeBtn);
-//     blockList.appendChild(li);
+
+//     // Load all two lists
+//     loadList('blockedSites', 'blockList', renderItem);
+//     loadList('allowedKeywords', 'keywordList', renderItem);
 //   }
 
-//   // --- 2. Function to load all saved sites ---
-//   function loadSites() {
-//     chrome.storage.local.get('blockedSites', (data) => {
-//       // Clear the list first
-//       blockList.innerHTML = ''; 
-      
-//       const sites = data.blockedSites || [];
-//       sites.forEach(site => {
-//         renderSite(site);
+//   // --- 2. Save Redirect Settings ---
+//   function saveRedirectSettings() {
+//     let mode = defaultRedirect.checked ? 'default' : 'custom';
+//     let url = redirectUrl.value;
+    
+//     if (url && !url.startsWith('http://') && !url.startsWith('https://')) {
+//       url = 'https://' + url;
+//     }
+    
+//     chrome.storage.local.set({
+//       redirectMode: mode,
+//       redirectUrl: url
+//     });
+//   }
+
+//   // --- 3. Reusable List Functions ---
+  
+//   function loadList(storageKey, listElementId, renderFunc) {
+//     const listElement = document.getElementById(listElementId);
+//     chrome.storage.local.get(storageKey, (data) => {
+//       listElement.innerHTML = ''; 
+//       const items = data[storageKey] || [];
+//       items.forEach(item => {
+//         renderFunc(item, listElement, storageKey);
 //       });
 //     });
 //   }
 
-//   // --- 3. Function to ADD a new site ---
-//   function addSite() {
-//     const site = siteInput.value.trim();
-//     if (site === "") return; // Do nothing if input is empty
+//   function renderItem(item, listElement, storageKey) {
+//     const li = document.createElement('li');
+//     const itemText = document.createElement('span');
+//     itemText.textContent = item;
+//     li.appendChild(itemText);
+//     const removeBtn = document.createElement('button');
+//     removeBtn.textContent = 'Remove';
+//     removeBtn.className = 'removeBtn';
+//     removeBtn.addEventListener('click', () => {
+//       removeItem(item, li, storageKey);
+//     });
+//     li.appendChild(removeBtn);
+//     listElement.appendChild(li);
+//   }
 
-//     chrome.storage.local.get('blockedSites', (data) => {
-//       const sites = data.blockedSites || [];
+//   function addItem(inputElementId, storageKey, listElementId) {
+//     const inputElement = document.getElementById(inputElementId);
+    
+//     const item = inputElement.value.trim().toLowerCase()
+//       .replace('https://', '')
+//       .replace('http://', '')
+//       .replace('www.', '');
+
+//     if (item === "") return;
+
+//     chrome.storage.local.get(storageKey, (data) => {
+//       const items = data[storageKey] || [];
       
-//       // Check if site is already in the list
-//       if (!sites.includes(site)) {
-//         sites.push(site);
-//         chrome.storage.local.set({ 'blockedSites': sites }, () => {
-//           renderSite(site); // Add to the UI
-//           siteInput.value = ''; // Clear input box
+//       if (!items.includes(item)) {
+//         items.push(item);
+//         chrome.storage.local.set({ [storageKey]: items }, () => {
+//           const listElement = document.getElementById(listElementId);
+//           renderItem(item, listElement, storageKey); 
+//           inputElement.value = ''; 
 //         });
 //       }
 //     });
 //   }
 
-//   // --- 4. Function to REMOVE a site ---
-//   function removeSite(site, liElement) {
-//     chrome.storage.local.get('blockedSites', (data) => {
-//       let sites = data.blockedSites || [];
-      
-//       // Create a new array *without* the site we want to remove
-//       sites = sites.filter(s => s !== site);
-      
-//       chrome.storage.local.set({ 'blockedSites': sites }, () => {
-//         liElement.remove(); // Remove from the UI
+//   function removeItem(item, liElement, storageKey) {
+//     chrome.storage.local.get(storageKey, (data) => {
+//       let items = data[storageKey] || [];
+//       items = items.filter(i => i !== item);
+//       chrome.storage.local.set({ [storageKey]: items }, () => {
+//         liElement.remove(); 
 //       });
 //     });
 //   }
 
-//   // --- 5. Add event listeners ---
-//   addBtn.addEventListener('click', addSite);
+//   // --- 4. Add ALL event listeners ---
   
-//   // Also allow pressing "Enter" to add a site
-//   siteInput.addEventListener('keypress', (e) => {
-//     if (e.key === 'Enter') {
-//       addSite();
-//     }
+//   // Redirect listeners
+//   defaultRedirect.addEventListener('change', () => {
+//     redirectUrl.disabled = true;
+//     saveRedirectSettings();
+//   });
+//   customRedirect.addEventListener('change', () => {
+//     redirectUrl.disabled = false;
+//     redirectUrl.focus();
+//     saveRedirectSettings();
+//   });
+//   redirectUrl.addEventListener('input', saveRedirectSettings);
+
+//   // --- List Listeners ---
+//   // Block List
+//   document.getElementById('addSiteBtn').addEventListener('click', () => {
+//     addItem('siteInput', 'blockedSites', 'blockList');
+//   });
+//   document.getElementById('siteInput').addEventListener('keypress', (e) => {
+//     if (e.key === 'Enter') addItem('siteInput', 'blockedSites', 'blockList');
 //   });
 
-//   // --- Load all sites when the page opens ---
-//   loadSites();
+//   // Allowed Keywords
+//   document.getElementById('addKeywordBtn').addEventListener('click', () => {
+//     addItem('keywordInput', 'allowedKeywords', 'keywordList');
+//   });
+//   document.getElementById('keywordInput').addEventListener('keypress', (e) => {
+//     if (e.key === 'Enter') addItem('keywordInput', 'allowedKeywords', 'keywordList');
+//   });
+
+//   // --- Load all settings when the page opens ---
+//   loadSettings();
 // });
+
+
+
+
+
+
+
+
+
+
+
+// document.addEventListener('DOMContentLoaded', () => {
+//   // --- Get ALL elements ---
+//   const defaultRedirect = document.getElementById('defaultRedirect');
+//   const customRedirect = document.getElementById('customRedirect');
+//   const redirectUrl = document.getElementById('redirectUrl');
+
+//   // --- 1. Load ALL saved settings on page load ---
+//   function loadSettings() {
+//     // Load Redirect Settings
+//     chrome.storage.local.get(['redirectMode', 'redirectUrl'], (data) => {
+//       if (data.redirectMode === 'custom') {
+//         customRedirect.checked = true;
+//         redirectUrl.value = data.redirectUrl || '';
+//         redirectUrl.disabled = false;
+//       } else {
+//         defaultRedirect.checked = true;
+//         redirectUrl.value = '';
+//         redirectUrl.disabled = true;
+//       }
+//     });
+
+//     // Load all three lists
+//     loadList('blockedSites', 'blockList', renderItem);
+//     loadList('allowedKeywords', 'keywordList', renderItem);
+//     loadList('allowedUrls', 'urlList', renderItem);
+//   }
+
+//   // --- 2. Save Redirect Settings ---
+//   function saveRedirectSettings() {
+//     let mode = defaultRedirect.checked ? 'default' : 'custom';
+//     let url = redirectUrl.value;
+    
+//     if (url && !url.startsWith('http://') && !url.startsWith('https://')) {
+//       url = 'https://' + url;
+//     }
+    
+//     chrome.storage.local.set({
+//       redirectMode: mode,
+//       redirectUrl: url
+//     });
+//   }
+
+//   // --- 3. Reusable List Functions ---
+  
+//   function loadList(storageKey, listElementId, renderFunc) {
+//     const listElement = document.getElementById(listElementId);
+//     chrome.storage.local.get(storageKey, (data) => {
+//       listElement.innerHTML = ''; 
+//       const items = data[storageKey] || [];
+//       items.forEach(item => {
+//         renderFunc(item, listElement, storageKey);
+//       });
+//     });
+//   }
+
+//   function renderItem(item, listElement, storageKey) {
+//     const li = document.createElement('li');
+//     const itemText = document.createElement('span');
+//     itemText.textContent = item;
+//     li.appendChild(itemText);
+//     const removeBtn = document.createElement('button');
+//     removeBtn.textContent = 'Remove';
+//     removeBtn.className = 'removeBtn';
+//     removeBtn.addEventListener('click', () => {
+//       removeItem(item, li, storageKey);
+//     });
+//     li.appendChild(removeBtn);
+//     listElement.appendChild(li);
+//   }
+
+//   // THIS IS THE VERSION WITH THE URL-CLEANING FIX
+//   function addItem(inputElementId, storageKey, listElementId) {
+//     const inputElement = document.getElementById(inputElementId);
+    
+//     // Clean all inputs before saving
+//     const item = inputElement.value.trim().toLowerCase()
+//       .replace('https://', '')
+//       .replace('http://', '')
+//       .replace('www.', '');
+
+//     if (item === "") return;
+
+//     chrome.storage.local.get(storageKey, (data) => {
+//       const items = data[storageKey] || [];
+      
+//       if (!items.includes(item)) {
+//         items.push(item);
+//         chrome.storage.local.set({ [storageKey]: items }, () => {
+//           const listElement = document.getElementById(listElementId);
+//           renderItem(item, listElement, storageKey); 
+//           inputElement.value = ''; 
+//         });
+//       }
+//     });
+//   }
+
+//   function removeItem(item, liElement, storageKey) {
+//     chrome.storage.local.get(storageKey, (data) => {
+//       let items = data[storageKey] || [];
+//       items = items.filter(i => i !== item);
+//       chrome.storage.local.set({ [storageKey]: items }, () => {
+//         liElement.remove(); 
+//       });
+//     });
+//   }
+
+//   // --- 4. Add ALL event listeners ---
+  
+//   // Redirect listeners
+//   defaultRedirect.addEventListener('change', () => {
+//     redirectUrl.disabled = true;
+//     saveRedirectSettings();
+//   });
+//   customRedirect.addEventListener('change', () => {
+//     redirectUrl.disabled = false;
+//     redirectUrl.focus();
+//     saveRedirectSettings();
+//   });
+//   redirectUrl.addEventListener('input', saveRedirectSettings);
+
+//   // --- List Listeners ---
+//   document.getElementById('addSiteBtn').addEventListener('click', () => {
+//     addItem('siteInput', 'blockedSites', 'blockList');
+//   });
+//   document.getElementById('siteInput').addEventListener('keypress', (e) => {
+//     if (e.key === 'Enter') addItem('siteInput', 'blockedSites', 'blockList');
+//   });
+//   document.getElementById('addKeywordBtn').addEventListener('click', () => {
+//     addItem('keywordInput', 'allowedKeywords', 'keywordList');
+//   });
+//   document.getElementById('keywordInput').addEventListener('keypress', (e) => {
+//     if (e.key === 'Enter') addItem('keywordInput', 'allowedKeywords', 'keywordList');
+//   });
+//   document.getElementById('addUrlBtn').addEventListener('click', () => {
+//     addItem('urlInput', 'allowedUrls', 'urlList');
+//   });
+//   document.getElementById('urlInput').addEventListener('keypress', (e) => {
+//     if (e.key === 'Enter') addItem('urlInput', 'allowedUrls', 'urlList');
+//   });
+
+//   // --- Load all settings when the page opens ---
+//   loadSettings();
+// });
+
 
 document.addEventListener('DOMContentLoaded', () => {
   // --- Get ALL elements ---
-  const addBtn = document.getElementById('addBtn');
-  const siteInput = document.getElementById('siteInput');
-  const blockList = document.getElementById('blockList');
-
-  // NEW: Redirect elements
   const defaultRedirect = document.getElementById('defaultRedirect');
   const customRedirect = document.getElementById('customRedirect');
   const redirectUrl = document.getElementById('redirectUrl');
+  const strictModeToggle = document.getElementById('strictModeToggle'); // NEW
 
   // --- 1. Load ALL saved settings on page load ---
   function loadSettings() {
-    // Load the block list
-    chrome.storage.local.get('blockedSites', (data) => {
-      blockList.innerHTML = ''; 
-      const sites = data.blockedSites || [];
-      sites.forEach(site => {
-        renderSite(site);
-      });
-    });
-
-    // NEW: Load the redirect settings
-    chrome.storage.local.get(['redirectMode', 'redirectUrl'], (data) => {
+    // Load Redirect Settings
+    chrome.storage.local.get(['redirectMode', 'redirectUrl', 'strictMode'], (data) => { // Added strictMode
+      // Redirect part
       if (data.redirectMode === 'custom') {
         customRedirect.checked = true;
         redirectUrl.value = data.redirectUrl || '';
@@ -116,78 +312,94 @@ document.addEventListener('DOMContentLoaded', () => {
         redirectUrl.value = '';
         redirectUrl.disabled = true;
       }
+      // NEW: Strict Mode part
+      strictModeToggle.checked = !!data.strictMode; // Set checkbox based on stored value (true/false)
     });
+
+    // Load all three lists
+    loadList('blockedSites', 'blockList', renderItem);
+    loadList('allowedKeywords', 'keywordList', renderItem);
+    loadList('allowedUrls', 'urlList', renderItem);
   }
 
   // --- 2. Save Redirect Settings ---
   function saveRedirectSettings() {
     let mode = defaultRedirect.checked ? 'default' : 'custom';
     let url = redirectUrl.value;
-    
-    // Add https:// if the user forgets it
+
     if (url && !url.startsWith('http://') && !url.startsWith('https://')) {
       url = 'https://' + url;
     }
-    
+
     chrome.storage.local.set({
       redirectMode: mode,
       redirectUrl: url
     });
   }
 
-  // --- 3. Block List Function: renderSite ---
-  function renderSite(site) {
+  // --- NEW: Save Strict Mode Setting ---
+  function saveStrictModeSetting() {
+      const isStrict = strictModeToggle.checked;
+      chrome.storage.local.set({ strictMode: isStrict });
+  }
+
+  // --- Reusable List Functions (No Changes Here) ---
+  function loadList(storageKey, listElementId, renderFunc) {
+    const listElement = document.getElementById(listElementId);
+    chrome.storage.local.get(storageKey, (data) => {
+      listElement.innerHTML = '';
+      const items = data[storageKey] || [];
+      items.forEach(item => {
+        renderFunc(item, listElement, storageKey);
+      });
+    });
+  }
+  function renderItem(item, listElement, storageKey) {
     const li = document.createElement('li');
-    const siteText = document.createElement('span');
-    siteText.textContent = site;
-    li.appendChild(siteText);
+    const itemText = document.createElement('span');
+    itemText.textContent = item;
+    li.appendChild(itemText);
     const removeBtn = document.createElement('button');
     removeBtn.textContent = 'Remove';
     removeBtn.className = 'removeBtn';
     removeBtn.addEventListener('click', () => {
-      removeSite(site, li);
+      removeItem(item, li, storageKey);
     });
     li.appendChild(removeBtn);
-    blockList.appendChild(li);
+    listElement.appendChild(li);
   }
-
-  // --- 4. Block List Function: addSite ---
-  function addSite() {
-    const site = siteInput.value.trim().replace('https://', '').replace('http://', '').replace('www.', '');
-    if (site === "") return; 
-
-    chrome.storage.local.get('blockedSites', (data) => {
-      const sites = data.blockedSites || [];
-      if (!sites.includes(site)) {
-        sites.push(site);
-        chrome.storage.local.set({ 'blockedSites': sites }, () => {
-          renderSite(site); 
-          siteInput.value = ''; 
+  function addItem(inputElementId, storageKey, listElementId) {
+    const inputElement = document.getElementById(inputElementId);
+    const item = inputElement.value.trim().toLowerCase()
+      .replace('https://', '')
+      .replace('http://', '')
+      .replace('www.', '');
+    if (item === "") return;
+    chrome.storage.local.get(storageKey, (data) => {
+      const items = data[storageKey] || [];
+      if (!items.includes(item)) {
+        items.push(item);
+        chrome.storage.local.set({ [storageKey]: items }, () => {
+          const listElement = document.getElementById(listElementId);
+          renderItem(item, listElement, storageKey);
+          inputElement.value = '';
         });
       }
     });
   }
-
-  // --- 5. Block List Function: removeSite ---
-  function removeSite(site, liElement) {
-    chrome.storage.local.get('blockedSites', (data) => {
-      let sites = data.blockedSites || [];
-      sites = sites.filter(s => s !== site);
-      chrome.storage.local.set({ 'blockedSites': sites }, () => {
-        liElement.remove(); 
+  function removeItem(item, liElement, storageKey) {
+    chrome.storage.local.get(storageKey, (data) => {
+      let items = data[storageKey] || [];
+      items = items.filter(i => i !== item);
+      chrome.storage.local.set({ [storageKey]: items }, () => {
+        liElement.remove();
       });
     });
   }
 
-  // --- 6. Add ALL event listeners ---
-  
-  // Block list listeners
-  addBtn.addEventListener('click', addSite);
-  siteInput.addEventListener('keypress', (e) => {
-    if (e.key === 'Enter') addSite();
-  });
+  // --- Add ALL event listeners ---
 
-  // NEW: Redirect listeners
+  // Redirect listeners
   defaultRedirect.addEventListener('change', () => {
     redirectUrl.disabled = true;
     saveRedirectSettings();
@@ -198,6 +410,29 @@ document.addEventListener('DOMContentLoaded', () => {
     saveRedirectSettings();
   });
   redirectUrl.addEventListener('input', saveRedirectSettings);
+
+  // --- NEW: Strict Mode Listener ---
+  strictModeToggle.addEventListener('change', saveStrictModeSetting);
+
+  // List Listeners
+  document.getElementById('addSiteBtn').addEventListener('click', () => {
+    addItem('siteInput', 'blockedSites', 'blockList');
+  });
+  document.getElementById('siteInput').addEventListener('keypress', (e) => {
+    if (e.key === 'Enter') addItem('siteInput', 'blockedSites', 'blockList');
+  });
+  document.getElementById('addKeywordBtn').addEventListener('click', () => {
+    addItem('keywordInput', 'allowedKeywords', 'keywordList');
+  });
+  document.getElementById('keywordInput').addEventListener('keypress', (e) => {
+    if (e.key === 'Enter') addItem('keywordInput', 'allowedKeywords', 'keywordList');
+  });
+  document.getElementById('addUrlBtn').addEventListener('click', () => {
+    addItem('urlInput', 'allowedUrls', 'urlList');
+  });
+  document.getElementById('urlInput').addEventListener('keypress', (e) => {
+    if (e.key === 'Enter') addItem('urlInput', 'allowedUrls', 'urlList');
+  });
 
   // --- Load all settings when the page opens ---
   loadSettings();
