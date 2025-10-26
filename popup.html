@@ -95,7 +95,10 @@
 <html>
 <head>
   <title>Focus Friend</title>
-  <style>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+  <!-- <style>
     body {
       width: 300px;
       font-family: Arial, sans-serif;
@@ -155,8 +158,86 @@
     /* --- End NEW --- */
 
   </style>
+</head> -->
+<style>
+  body {
+    width: 300px;
+    /* Use the Poppins font */
+    font-family: 'Poppins', sans-serif;
+    text-align: center;
+    padding: 15px; /* Slightly more padding */
+    background-color: #f0f8ff; /* Light Alice Blue background */
+    color: #333; /* Darker text */
+  }
+  h1 {
+    font-size: 20px; /* Slightly larger */
+    font-weight: 600; /* Bolder */
+    margin-top: 5px;
+    margin-bottom: 10px;
+    color: #5a9bd3; /* A nice blue */
+  }
+  #timerDisplay {
+    font-size: 52px; /* A bit bigger */
+    font-weight: 600;
+    margin: 15px 0;
+    color: #4CAF50; /* Green timer */
+  }
+  .input-area {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-bottom: 20px; /* More space */
+    font-size: 14px;
+  }
+  .input-area input {
+    width: 45px; /* Adjust if needed */
+    font-size: 16px;
+    padding: 6px;
+    text-align: center;
+    margin: 0 3px;
+    border: 1px solid #ccc;
+    border-radius: 4px; /* Rounded input */
+  }
+  .input-area label {
+    font-size: 16px;
+    margin: 0 3px;
+  }
+  .button-area {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-gap: 10px;
+    margin-top: 15px;
+  }
+  .button-area button { /* Style ALL buttons */
+     padding: 10px;
+     font-size: 15px;
+     font-family: 'Poppins', sans-serif; /* Apply font */
+     font-weight: 600;
+     border: none;
+     border-radius: 8px; /* Rounded corners */
+     cursor: pointer;
+     color: white;
+     transition: background-color 0.2s ease; /* Smooth hover */
+  }
+  .button-area button:hover:not(:disabled) { /* Add hover effect */
+      opacity: 0.85;
+  }
+  /* Specific button colors */
+  #startBtn { background-color: #4CAF50; grid-column: 1 / -1; }
+  #pauseBtn { background-color: #ffc107; color: #333; } /* Yellow */
+  #stopBtn { background-color: #f44336; } /* Red */
+  #optionsBtn { background-color: #008CBA; grid-column: 1 / -1; margin-top: 5px;} /* Blue */
+
+  button:disabled, input:disabled {
+    background-color: #cccccc; /* Lighter grey when disabled */
+    color: #666;
+    cursor: not-allowed;
+    opacity: 0.7;
+  }
+</style>
 </head>
 <body>
+  <img src="mascot.png" alt="Mascot" style="width: 60px; height: auto; margin-bottom: 5px;">
   <h1>Focus Friend</h1>
   <h2 id="timerDisplay">0:00:00</h2>
 

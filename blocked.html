@@ -2,7 +2,10 @@
 <html>
 <head>
   <title>Focus!</title>
-  <style>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+  <!-- <style>
     body {
       font-family: Arial, sans-serif;
       text-align: center;
@@ -19,10 +22,45 @@
     }
     /* You could add a cute GIF here */
     /* img { width: 300px; margin-top: 40px; } */
-  </style>
+  </style> -->
+  <style>
+  body {
+    /* Use the Poppins font */
+    font-family: 'Poppins', sans-serif;
+    text-align: center;
+    background-color: #ffebf0; /* Light pink background */
+    padding: 50px 20px; /* Add some padding */
+    color: #555;
+    display: flex; /* Use flexbox for centering */
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 80vh; /* Ensure it takes up most of the screen height */
+  }
+  h1 {
+    font-size: 48px;
+    color: #d6336c; /* Darker pink */
+    font-weight: 700; /* Extra bold */
+    margin-bottom: 10px;
+  }
+  p {
+    font-size: 24px;
+    color: #e64980; /* Medium pink */
+    margin-bottom: 30px;
+    max-width: 500px; /* Limit text width */
+  }
+  /* Style for the mascot image */
+  #mascot {
+    width: 150px; /* Adjust size as needed */
+    height: auto;
+    margin-top: 20px;
+    margin-bottom: 20px;
+  }
+</style>
 </head>
 <body>
-  <h1>Opps! 😮</h1>
+  <h1>Opps!</h1>
   <p>Your Focus Friend says: "Get back to studying!"</p>
+  <img id="mascot" src="mascot.png" alt="Cute Focus Mascot">
   </body>
 </html>
