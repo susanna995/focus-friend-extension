@@ -20,9 +20,18 @@
     "storage",
     "offscreen",
     "webNavigation",
-    "tabs"
+    "tabs",
+    "scripting"
   ],
   "host_permissions": [
-    "https://www.googleapis.com/"
+    "https://www.googleapis.com/",
+    "*://*.youtube.com/*"
+  ],
+  "content_scripts": [
+    {
+      "matches": ["*://*.youtube.com/*"],
+      "js": ["youtube_blocker.js"],
+      "run_at": "document_idle"
+    }
   ]
 }
